@@ -125,7 +125,7 @@ prepare_bindings :-
         ( auto_install(yes) ->
             % If installed as a third party, add ./third-party/lib
             % to the runtime library search path
-            add_rpath(local_third_party, LinkerOpts2, LinkerOpts3)
+            add_rpath(local_third_party(ciao_ppl), LinkerOpts2, LinkerOpts3)
         ; LinkerOpts3 = LinkerOpts2
         ),
         add_rpath(executable_path, LinkerOpts3, LinkerOpts4),
