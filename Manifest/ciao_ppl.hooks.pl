@@ -97,7 +97,7 @@ ppl_version(Version) :-
     do_auto_install,
     prepare_bindings.
 
-:- use_module(ciaobld(third_party_install), [auto_install/2]).
+:- use_module(ciaobld(third_party_install), [auto_install/2, third_party_path/2]).
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 
@@ -123,18 +123,18 @@ prepare_bindings :-
         patch_arch_opts(CompilerOpts3, LinkerOpts1, CompilerOpts4, LinkerOpts2),
         remove_all_sublists(CompilerOpts4, ['-g'], CompilerOpts), % TODO: parse options and remove '-g' (it is safer)
         ( auto_install(yes) ->
-            % If installed as a third party, add ./third-party/lib
-            % to the runtime library search path
-            add_rpath(local_third_party(ciao_ppl), LinkerOpts2, LinkerOpts3)
-        ; LinkerOpts3 = LinkerOpts2
+            % If installed as a third party, ./third-party/lib
+            LibDirs = [~third_party_path(libdir)]
+        ; LibDirs = []
         ),
-        add_rpath(executable_path, LinkerOpts3, LinkerOpts4),
+        add_rpath(executable_path, LinkerOpts2, LinkerOpts4),
 %           LinkerOpts3 = LinkerOpts4,
         append(LinkerOpts4, ['-lstdc++'], LinkerOpts),
 %           LinkerOpts = LinkerOpts4,
         % TODO: generalize, share with GSL
         update_file_from_clauses([
             (:- extra_compiler_opts(CompilerOpts)),
+            (:- use_foreign_library_dir(LibDirs)),
             (:- extra_linker_opts(LinkerOpts))
           ], ~bundle_path(ciao_ppl, 'lib/ppl/ppl_decl_auto.pl'), _),
         select_ppl_interface(VerDir),
