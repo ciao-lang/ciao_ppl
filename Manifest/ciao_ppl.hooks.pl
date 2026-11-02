@@ -93,7 +93,8 @@ auto_install := ~get_bundle_flag(ciao_ppl:auto_install).
 ppl_version(Version) :-
     foreign_config_version(ciao_ppl, ppl, Version).
 
-'$builder_hook'(prepare_build_bin) :-
+% (hook)
+prepare_build_bin :-
     do_auto_install,
     prepare_bindings.
 
