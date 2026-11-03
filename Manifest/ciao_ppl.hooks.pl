@@ -4,7 +4,6 @@
 
 % ===========================================================================
 
-:- discontiguous(m_bundle_foreign_config_tool/3).
 % TODO: Share code for PPL, GMP, GSL.
 
 % ---------------------------------------------------------------------------
@@ -24,7 +23,8 @@
 :- use_module(library(system), [find_executable/2]).
 :- use_module(engine(system_info), [get_platform/1]).
 
-m_bundle_foreign_config_tool(ciao_ppl, ppl, 'ppl-config').
+% (hook)
+foreign_config_tool(ppl, 'ppl-config').
 
 % Config flags for PPL (third-party component)
 :- third_party_flags([
@@ -34,8 +34,10 @@ m_bundle_foreign_config_tool(ciao_ppl, ppl, 'ppl-config').
     allow_dummy % allow dummy bindings (if enabled=no)
 ]).
 
-third_party_preinstalled(ciao_ppl) :-
-    find_executable(~m_bundle_foreign_config_tool(ciao_ppl, ppl), _).
+% (hook)
+third_party_preinstalled :-
+    (ciao_ppl as bundledef).foreign_config_tool(ppl, Tool),
+    find_executable(Tool, _).
 
 % Specification of M4 (third-party component)
 :- def_third_party(m4, [
