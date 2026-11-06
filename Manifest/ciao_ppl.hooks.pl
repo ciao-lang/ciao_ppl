@@ -29,9 +29,7 @@ foreign_config_tool(ppl, 'ppl-config').
 % Config flags for PPL (third-party component)
 :- third_party_flags([
     name("PPL (third party)"), 
-    bindings_name("PPL bindings"),
-    allow_auto_install, % allow auto-installation
-    allow_dummy % allow dummy bindings (if enabled=no)
+    allow_auto_install % allow auto-installation
 ]).
 
 % (hook)
@@ -89,7 +87,6 @@ third_party(ppl) {
 :- use_module(library(lists), [append/3]).
 :- use_module(library(llists), [flatten/2]).
 
-enabled := ~get_bundle_flag(ciao_ppl:enabled).
 auto_install := ~get_bundle_flag(ciao_ppl:auto_install).
 
 ppl_version(Version) :-
@@ -116,34 +113,32 @@ do_auto_install :-
     ; true
     ).
 
+% (not called for a disabled bundle)
 prepare_bindings :-
-    ( enabled(yes) ->
-        normal_message("configuring PPL interface", []),
-        foreign_config_atmlist(ciao_ppl, ppl, 'cppflags', CompilerOpts1),
-        foreign_config_atmlist(ciao_ppl, ppl, 'cxxflags', CompilerOpts2),
-        append(CompilerOpts1, CompilerOpts2, CompilerOpts3),
-        foreign_config_atmlist(ciao_ppl, ppl, 'ldflags', LinkerOpts1),
-        patch_arch_opts(CompilerOpts3, LinkerOpts1, CompilerOpts4, LinkerOpts2),
-        remove_all_sublists(CompilerOpts4, ['-g'], CompilerOpts), % TODO: parse options and remove '-g' (it is safer)
-        ( auto_install(yes) ->
-            % If installed as a third party, ./third-party/lib
-            LibDirs = [~third_party_path(libdir)]
-        ; LibDirs = []
-        ),
-        add_rpath(executable_path, LinkerOpts2, LinkerOpts4),
+    normal_message("configuring PPL interface", []),
+    foreign_config_atmlist(ciao_ppl, ppl, 'cppflags', CompilerOpts1),
+    foreign_config_atmlist(ciao_ppl, ppl, 'cxxflags', CompilerOpts2),
+    append(CompilerOpts1, CompilerOpts2, CompilerOpts3),
+    foreign_config_atmlist(ciao_ppl, ppl, 'ldflags', LinkerOpts1),
+    patch_arch_opts(CompilerOpts3, LinkerOpts1, CompilerOpts4, LinkerOpts2),
+    remove_all_sublists(CompilerOpts4, ['-g'], CompilerOpts), % TODO: parse options and remove '-g' (it is safer)
+    ( auto_install(yes) ->
+        % If installed as a third party, ./third-party/lib
+        LibDirs = [~third_party_path(libdir)]
+    ; LibDirs = []
+    ),
+    add_rpath(executable_path, LinkerOpts2, LinkerOpts4),
 %           LinkerOpts3 = LinkerOpts4,
-        append(LinkerOpts4, ['-lstdc++'], LinkerOpts),
+    append(LinkerOpts4, ['-lstdc++'], LinkerOpts),
 %           LinkerOpts = LinkerOpts4,
-        % TODO: generalize, share with GSL
-        update_file_from_clauses([
-            (:- extra_compiler_opts(CompilerOpts)),
-            (:- use_foreign_library_dir(LibDirs)),
-            (:- extra_linker_opts(LinkerOpts))
-          ], ~bundle_path(ciao_ppl, 'lib/ppl/ppl_decl_auto.pl'), _),
-        select_ppl_interface(VerDir),
-        set_ppl_interface_version(VerDir)
-    ; set_ppl_interface_version(none)
-    ).
+    % TODO: generalize, share with GSL
+    update_file_from_clauses([
+        (:- extra_compiler_opts(CompilerOpts)),
+        (:- use_foreign_library_dir(LibDirs)),
+        (:- extra_linker_opts(LinkerOpts))
+      ], ~bundle_path(ciao_ppl, 'lib/ppl/ppl_decl_auto.pl'), _),
+    select_ppl_interface(VerDir),
+    set_ppl_interface_version(VerDir).
 
 select_ppl_interface(VerDir) :-
     ppl_version(Version),
@@ -174,8 +169,6 @@ remove_all_sublists([], _Sub, []).
 
 % This selects one of the versions
 set_ppl_interface_version(VerDir) :-
-    ( VerDir = none -> Cl = []
-    ; Cl = [(:- include(library(ppl/VerDir/ppl_ciao)))]
-    ),
+    Cl = [(:- include(library(ppl/VerDir/ppl_ciao)))],
     update_file_from_clauses(Cl, ~bundle_path(ciao_ppl, 'lib/ppl/ppl_auto.pl'), _).
 
