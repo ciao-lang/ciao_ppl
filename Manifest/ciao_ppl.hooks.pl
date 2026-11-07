@@ -20,33 +20,16 @@
     foreign_config_atmlist/4,
     foreign_dep_use_fallback/1
 ]).
-:- use_module(library(system), [find_executable/2]).
 :- use_module(engine(system_info), [get_platform/1]).
-
-% (hook)
-foreign_config_tool(ppl, 'ppl-config').
 
 % Config flags for PPL (third-party component)
 :- foreign_dep_flags([
     name("PPL (third party)")
 ]).
 
-% (hook)
-foreign_dep_preinstalled :-
-    (ciao_ppl as bundledef).foreign_config_tool(ppl, Tool),
-    find_executable(Tool, _).
-
-% Specification of M4 (third-party component)
-foreign_dep(m4) {
-    version('1.4.17').
-    source_url(tar('http://ftp.gnu.org/gnu/m4/m4-1.4.17.tar.bz2')).
-    source_md5("8a1787edcba75ae5cd1dc40d7d8ed03a").
-    %
-    build_system(gnu_build_system).
-}.
-
 % Specification of GMP (third-party component)
 foreign_dep(gmp) {
+    pkg_config(gmp).
     % version('5.0.5').
     % source_url(tar('https://gmplib.org/download/gmp/gmp-5.0.5.tar.bz2')).
     % source_md5("041487d25e9c230b0c42b106361055fe").
@@ -61,6 +44,7 @@ foreign_dep(gmp) {
 
 % Specification of PPL (third-party component)
 foreign_dep(ppl) {
+    config_tool('ppl-config').
 %    version('1.0').
 %    source_url(tar('http://bugseng.com/products/ppl/download/ftp/releases/1.0/ppl-1.0.tar.bz2')).
 %    source_md5("8a90e0b0b3e9527609a6e5ed3616fab1").
@@ -104,8 +88,6 @@ prepare_build_bin :-
 do_auto_install :-
     ( auto_install(yes) -> 
         % TODO: add dependencies between PPL and GMP
-        % normal_message("auto-installing M4 (third party)", []),
-        % third_party_install:auto_install(ciao_ppl, m4),
         normal_message("auto-installing GMP (third party)", []),
         third_party_install:auto_install(ciao_ppl, gmp),
         normal_message("auto-installing PPL (third party)", []),
