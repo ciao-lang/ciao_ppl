@@ -15,7 +15,7 @@
 
 :- use_module(library(pathnames), [path_relocate/4]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
-:- use_module(ciaobld(third_party_config), [
+:- use_module(ciaobld(foreign_config), [
     foreign_config_version/3,
     foreign_config_atmlist/4,
     foreign_dep_use_own/1
@@ -75,7 +75,7 @@ prepare_build_bin :-
     do_auto_install,
     prepare_bindings.
 
-:- use_module(ciaobld(third_party_install), [auto_install/2, third_party_path/2]).
+:- use_module(ciaobld(foreign_install), [auto_install/2, third_party_path/2]).
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 
@@ -84,12 +84,12 @@ prepare_build_bin :-
 do_auto_install :-
     ( foreign_dep_use_own(ciao_ppl:gmp) ->
         normal_message("auto-installing GMP (third party)", []),
-        third_party_install:auto_install(ciao_ppl, gmp)
+        foreign_install:auto_install(ciao_ppl, gmp)
     ; true
     ),
     ( foreign_dep_use_own(ciao_ppl:ppl) ->
         normal_message("auto-installing PPL (third party)", []),
-        third_party_install:auto_install(ciao_ppl, ppl)
+        foreign_install:auto_install(ciao_ppl, ppl)
     ; true
     ).
 
