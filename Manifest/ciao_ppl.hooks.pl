@@ -18,7 +18,7 @@
 :- use_module(ciaobld(third_party_config), [
     foreign_config_version/3,
     foreign_config_atmlist/4,
-    foreign_dep_use_fallback/1
+    foreign_dep_use_own/1
 ]).
 :- use_module(engine(system_info), [get_platform/1]).
 
@@ -71,7 +71,7 @@ foreign_dep(ppl) {
 :- use_module(library(llists), [flatten/2]).
 
 % Our own build of the foreign dependencies (see foreign_mode)
-auto_install(V) :- ( foreign_dep_use_fallback(ciao_ppl) -> V = yes ; V = no ).
+auto_install(V) :- ( foreign_dep_use_own(ciao_ppl) -> V = yes ; V = no ).
 
 ppl_version(Version) :-
     foreign_config_version(ciao_ppl, ppl, Version).
