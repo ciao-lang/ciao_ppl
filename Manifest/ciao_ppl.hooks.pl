@@ -27,18 +27,18 @@
 foreign_config_tool(ppl, 'ppl-config').
 
 % Config flags for PPL (third-party component)
-:- third_party_flags([
+:- foreign_dep_flags([
     name("PPL (third party)"), 
     allow_auto_install % allow auto-installation
 ]).
 
 % (hook)
-third_party_preinstalled :-
+foreign_dep_preinstalled :-
     (ciao_ppl as bundledef).foreign_config_tool(ppl, Tool),
     find_executable(Tool, _).
 
 % Specification of M4 (third-party component)
-third_party(m4) {
+foreign_dep(m4) {
     version('1.4.17').
     source_url(tar('http://ftp.gnu.org/gnu/m4/m4-1.4.17.tar.bz2')).
     source_md5("8a1787edcba75ae5cd1dc40d7d8ed03a").
@@ -47,7 +47,7 @@ third_party(m4) {
 }.
 
 % Specification of GMP (third-party component)
-third_party(gmp) {
+foreign_dep(gmp) {
     % version('5.0.5').
     % source_url(tar('https://gmplib.org/download/gmp/gmp-5.0.5.tar.bz2')).
     % source_md5("041487d25e9c230b0c42b106361055fe").
@@ -61,7 +61,7 @@ third_party(gmp) {
 }.
 
 % Specification of PPL (third-party component)
-third_party(ppl) {
+foreign_dep(ppl) {
 %    version('1.0').
 %    source_url(tar('http://bugseng.com/products/ppl/download/ftp/releases/1.0/ppl-1.0.tar.bz2')).
 %    source_md5("8a90e0b0b3e9527609a6e5ed3616fab1").
