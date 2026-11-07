@@ -22,9 +22,10 @@
 ]).
 :- use_module(engine(system_info), [get_platform/1]).
 
-% Specification of GMP (third-party component)
+% Specification of GMP (third-party component), for PPL
 foreign_dep(gmp) {
     pkg_config(gmp).
+    indirect. % (only for PPL)
     % version('5.0.5').
     % source_url(tar('https://gmplib.org/download/gmp/gmp-5.0.5.tar.bz2')).
     % source_md5("041487d25e9c230b0c42b106361055fe").
@@ -40,6 +41,7 @@ foreign_dep(gmp) {
 % Specification of PPL (third-party component)
 foreign_dep(ppl) {
     config_tool('ppl-config').
+    depends([gmp]).
 %    version('1.0').
 %    source_url(tar('http://bugseng.com/products/ppl/download/ftp/releases/1.0/ppl-1.0.tar.bz2')).
 %    source_md5("8a90e0b0b3e9527609a6e5ed3616fab1").
@@ -78,9 +80,8 @@ prepare_build_bin :-
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 
 % Our own build of each foreign dependency whose choice is own (see
-% its flag L.origin)
+% its flag L.origin; GMP first, as PPL depends on it)
 do_auto_install :-
-    % TODO: add dependencies between PPL and GMP
     ( foreign_dep_use_own(ciao_ppl:gmp) ->
         normal_message("auto-installing GMP (third party)", []),
         third_party_install:auto_install(ciao_ppl, gmp)
