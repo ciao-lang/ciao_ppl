@@ -22,11 +22,6 @@
 ]).
 :- use_module(engine(system_info), [get_platform/1]).
 
-% Config flags for PPL (third-party component)
-:- foreign_dep_flags([
-    name("PPL (third party)")
-]).
-
 % Specification of GMP (third-party component)
 foreign_dep(gmp) {
     pkg_config(gmp).
@@ -70,9 +65,6 @@ foreign_dep(ppl) {
 :- use_module(library(lists), [append/3]).
 :- use_module(library(llists), [flatten/2]).
 
-% Our own build of the foreign dependencies (see foreign_mode)
-auto_install(V) :- ( foreign_dep_use_own(ciao_ppl) -> V = yes ; V = no ).
-
 ppl_version(Version) :-
     foreign_config_version(ciao_ppl, ppl, Version).
 
@@ -85,11 +77,16 @@ prepare_build_bin :-
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
 
+% Our own build of each foreign dependency whose choice is own (see
+% its flag L.origin)
 do_auto_install :-
-    ( auto_install(yes) -> 
-        % TODO: add dependencies between PPL and GMP
+    % TODO: add dependencies between PPL and GMP
+    ( foreign_dep_use_own(ciao_ppl:gmp) ->
         normal_message("auto-installing GMP (third party)", []),
-        third_party_install:auto_install(ciao_ppl, gmp),
+        third_party_install:auto_install(ciao_ppl, gmp)
+    ; true
+    ),
+    ( foreign_dep_use_own(ciao_ppl:ppl) ->
         normal_message("auto-installing PPL (third party)", []),
         third_party_install:auto_install(ciao_ppl, ppl)
     ; true
@@ -104,7 +101,7 @@ prepare_bindings :-
     foreign_config_atmlist(ciao_ppl, ppl, 'ldflags', LinkerOpts1),
     patch_arch_opts(CompilerOpts3, LinkerOpts1, CompilerOpts4, LinkerOpts2),
     remove_all_sublists(CompilerOpts4, ['-g'], CompilerOpts), % TODO: parse options and remove '-g' (it is safer)
-    ( auto_install(yes) ->
+    ( foreign_dep_use_own(ciao_ppl:_) ->
         % If installed as a third party, ./third-party/lib
         LibDirs = [~third_party_path(libdir)]
     ; LibDirs = []
