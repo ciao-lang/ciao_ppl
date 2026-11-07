@@ -14,11 +14,11 @@
 :- use_module(ciaobld(messages_aux), [normal_message/2]).
 
 :- use_module(library(pathnames), [path_relocate/4]).
-:- use_module(library(bundle/bundle_flags), [get_bundle_flag/2]).
 :- use_module(library(bundle/bundle_paths), [bundle_path/3]).
 :- use_module(ciaobld(third_party_config), [
     foreign_config_version/3,
-    foreign_config_atmlist/4
+    foreign_config_atmlist/4,
+    foreign_dep_use_fallback/1
 ]).
 :- use_module(library(system), [find_executable/2]).
 :- use_module(engine(system_info), [get_platform/1]).
@@ -28,8 +28,7 @@ foreign_config_tool(ppl, 'ppl-config').
 
 % Config flags for PPL (third-party component)
 :- foreign_dep_flags([
-    name("PPL (third party)"), 
-    allow_auto_install % allow auto-installation
+    name("PPL (third party)")
 ]).
 
 % (hook)
@@ -87,7 +86,8 @@ foreign_dep(ppl) {
 :- use_module(library(lists), [append/3]).
 :- use_module(library(llists), [flatten/2]).
 
-auto_install := ~get_bundle_flag(ciao_ppl:auto_install).
+% Our own build of the foreign dependencies (see foreign_mode)
+auto_install(V) :- ( foreign_dep_use_fallback(ciao_ppl) -> V = yes ; V = no ).
 
 ppl_version(Version) :-
     foreign_config_version(ciao_ppl, ppl, Version).
