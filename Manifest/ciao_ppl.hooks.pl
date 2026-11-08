@@ -72,26 +72,13 @@ ppl_version(Version) :-
 
 % (hook)
 prepare_build_bin :-
-    do_auto_install,
+    % (its own builds of foreign dependencies are installed before, by
+    % the builder)
     prepare_bindings.
 
-:- use_module(ciaobld(foreign_install), [auto_install/2, third_party_path/2]).
+:- use_module(ciaobld(foreign_install), [third_party_path/2]).
 :- use_module(ciaobld(builder_aux), [add_rpath/3]).
 :- use_module(ciaobld(builder_aux), [update_file_from_clauses/3]).
-
-% Our own build of each foreign dependency whose choice is own (see
-% its flag L.origin; GMP first, as PPL depends on it)
-do_auto_install :-
-    ( foreign_dep_use_own(ciao_ppl:gmp) ->
-        normal_message("auto-installing GMP (third party)", []),
-        foreign_install:auto_install(ciao_ppl, gmp)
-    ; true
-    ),
-    ( foreign_dep_use_own(ciao_ppl:ppl) ->
-        normal_message("auto-installing PPL (third party)", []),
-        foreign_install:auto_install(ciao_ppl, ppl)
-    ; true
-    ).
 
 % (not called for a disabled bundle)
 prepare_bindings :-
